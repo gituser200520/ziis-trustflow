@@ -1,0 +1,7 @@
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+backend/env
+backend/.env
+.DS_Store
+__MACOSX/

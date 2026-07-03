@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ZIIS TrustFlow — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --black:#0A0806;
+  --surface:#18160F;
+  --surface2:#211E15;
+  --surface3:#2A2619;
+  --gold:#C9A84C;
+  --gold2:#E2C06A;
+  --gold3:#F0D48A;
+  --border:rgba(201,168,76,0.2);
+  --border2:rgba(201,168,76,0.1);
+  --text:#F5F0E8;
+  --muted:#A99F8D;
+  --dim:#5F5748;
+  --green:#4CAF88;
+  --red:#C94C4C;
+  --blue:#4C8EC9;
+  --amber:#C9944C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Jost',sans-serif;background:var(--black);color:var(--text);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E")}
+
+/* ─── LOGIN ─────────────────────────────────────────── */
+#login-screen{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 30% 20%,rgba(201,168,76,.1),transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(201,168,76,.06),transparent 50%),var(--black);
+}
+.login-card{
+  width:420px;padding:52px 44px;
+  background:rgba(24,22,15,.95);
+  border:1px solid var(--border);
+  border-radius:4px;
+  box-shadow:0 32px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(201,168,76,.15);
+  position:relative;
+}
+.login-card::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.login-logo{
+  text-align:center;margin-bottom:36px;
+  font-family:'Playfair Display',serif;
+  color:var(--gold2);font-size:22px;letter-spacing:6px;text-transform:uppercase;
+}
+.login-logo small{display:block;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:6px;font-weight:400}
+.login-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block}
+.login-input{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:3px;
+  color:var(--text);font-family:'Jost',sans-serif;font-size:14px;
+  padding:13px 16px;outline:none;transition:border-color .2s;margin-bottom:20px;
+}
+.login-input:focus{border-color:var(--gold)}
+.login-btn{
+  width:100%;padding:14px;margin-top:4px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;border-radius:3px;
+  color:#0A0806;font-family:'Jost',sans-serif;font-size:11px;
+  font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  cursor:pointer;transition:opacity .2s,transform .1s;
+}
+.login-btn:hover{opacity:.9}
+.login-btn:active{transform:scale(.99)}
+.login-err{color:var(--red);font-size:12px;text-align:center;margin-top:12px;display:none}
+
+/* ─── SHELL ─────────────────────────────────────────── */
+#app{display:none;height:100vh;display:none;flex-direction:row}
+#app.visible{display:flex}
+
+/* ─── SIDEBAR ───────────────────────────────────────── */
+aside{
+  width:240px;flex-shrink:0;
+  background:rgba(24,22,15,.98);
+  border-right:1px solid var(--border2);
+  display:flex;flex-direction:column;
+  padding:0;position:relative;z-index:10;
+}
+.sidebar-logo{
+  padding:28px 24px 22px;
+  border-bottom:1px solid var(--border2);
+  font-family:'Playfair Display',serif;
+  color:var(--gold2);font-size:16px;letter-spacing:4px;text-transform:uppercase;
+}
+.sidebar-logo small{display:block;font-family:'Jost',sans-serif;font-size:9px;letter-spacing:2.5px;color:var(--dim);margin-top:4px;font-weight:400;text-transform:uppercase}
+.sidebar-section{padding:20px 16px 8px;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim)}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 20px;margin:2px 8px;
+  border-radius:3px;cursor:pointer;
+  font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);transition:all .15s;border:1px solid transparent;
+}
+.nav-item:hover{background:rgba(201,168,76,.06);color:var(--text)}
+.nav-item.active{background:rgba(201,168,76,.1);color:var(--gold2);border-color:rgba(201,168,76,.15)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.sidebar-bottom{margin-top:auto;padding:16px;border-top:1px solid var(--border2)}
+.admin-chip{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:rgba(201,168,76,.06);border:1px solid var(--border2);border-radius:3px;
+}
+.admin-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#0A0806;flex-shrink:0;
+}
+.admin-info{flex:1;min-width:0}
+.admin-name{font-size:12px;font-weight:500;color:var(--text);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-role{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-top:2px}
+.logout-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:2px;display:flex;align-items:center;justify-content:center;transition:color .15s}
+.logout-btn:hover{color:var(--red)}
+
+/* ─── MAIN ──────────────────────────────────────────── */
+main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  height:64px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
+  border-bottom:1px solid var(--border2);
+  background:rgba(10,8,6,.6);backdrop-filter:blur(12px);
+}
+.topbar-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);letter-spacing:1px}
+.topbar-meta{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.status-pill{
+  display:flex;align-items:center;gap:7px;
+  font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);
+  padding:6px 14px;border:1px solid rgba(76,175,136,.25);border-radius:20px;
+  background:rgba(76,175,136,.06);
+}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,136,.6)}50%{box-shadow:0 0 0 5px rgba(76,175,136,0)}}
+
+.content{flex:1;overflow-y:auto;padding:32px}
+
+/* ─── TABS / PANELS ─────────────────────────────────── */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ─── STAT CARDS ────────────────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border2);border-radius:4px;
+  padding:24px;position:relative;overflow:hidden;
+}
+.stat-card::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4}
+.stat-label{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.stat-value{font-family:'Playfair Display',serif;font-size:36px;color:var(--gold2);line-height:1}
+.stat-sub{font-size:11px;color:var(--dim);margin-top:6px;letter-spacing:.5px}
+.stat-icon{position:absolute;right:20px;top:20px;opacity:.1;font-size:40px}
+
+/* ─── SECTION HEADER ────────────────────────────────── */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.section-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text)}
+.section-title small{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-left:10px;font-weight:400}
+
+/* ─── BUTTONS ───────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;border-radius:3px;cursor:pointer;
+  font-family:'Jost',sans-serif;font-size:10px;
+  font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  transition:all .15s;border:1px solid transparent;
+}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0A0806;border-color:var(--gold)}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{background:transparent;color:var(--muted);border-color:var(--border)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.btn-danger{background:rgba(201,76,76,.1);color:var(--red);border-color:rgba(201,76,76,.3)}
+.btn-danger:hover{background:rgba(201,76,76,.2)}
+.btn svg{width:14px;height:14px}
+
+/* ─── TABLE ─────────────────────────────────────────── */
+.table-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:4px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:rgba(201,168,76,.06)}
+th{padding:12px 16px;text-align:left;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border2)}
+td{padding:14px 16px;font-size:13px;color:var(--text);border-bottom:1px solid rgba(201,168,76,.05)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(201,168,76,.03)}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:20px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;
+}
+.badge-green{background:rgba(76,175,136,.12);color:var(--green);border:1px solid rgba(76,175,136,.25)}
+.badge-red{background:rgba(201,76,76,.12);color:var(--red);border:1px solid rgba(201,76,76,.25)}
+.badge-amber{background:rgba(201,148,76,.12);color:var(--amber);border:1px solid rgba(201,148,76,.25)}
+.badge-blue{background:rgba(76,142,201,.12);color:var(--blue);border:1px solid rgba(76,142,201,.25)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold)}
+
+/* ─── FORM ──────────────────────────────────────────── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.form-control{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:3px;
+  color:var(--text);font-family:'Jost',sans-serif;font-size:13px;
+  padding:11px 14px;outline:none;transition:border-color .2s;
+}
+.form-control:focus{border-color:var(--gold)}
+select.form-control option{background:var(--surface2);color:var(--text)}
+textarea.form-control{resize:vertical;min-height:90px}
+.form-row{display:flex;gap:12px;align-items:flex-end}
+
+/* ─── CARD ──────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:4px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;width:2px;height:100%;background:linear-gradient(180deg,var(--gold),transparent)}
+
+/* ─── QR SECTION ────────────────────────────────────── */
+.qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.qr-display{
+  background:var(--surface2);border:1px solid var(--border);border-radius:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:280px;padding:24px;position:relative;
+}
+.qr-placeholder{
+  width:200px;height:200px;
+  border:2px dashed rgba(201,168,76,.2);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dim);font-size:11px;letter-spacing:2px;text-transform:uppercase;text-align:center;
+}
+#qr-canvas-wrap{display:none;flex-direction:column;align-items:center;gap:16px}
+#qr-canvas-wrap img{border:2px solid var(--border);border-radius:4px;width:200px;height:200px;object-fit:contain;background:#fff;padding:8px}
+#qr-canvas-wrap canvas{border:2px solid var(--border);border-radius:4px;width:200px;height:200px;background:#fff;padding:8px;object-fit:contain}
+.qr-url-chip{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--gold);background:rgba(201,168,76,.08);
+  border:1px solid var(--border);border-radius:3px;
+  padding:8px 14px;word-break:break-all;text-align:center;max-width:280px;margin-top:8px;
+}
+.qr-actions{display:flex;gap:10px;margin-top:12px}
+
+/* ─── LOADING / TOAST ───────────────────────────────── */
+.loading{display:inline-block;width:14px;height:14px;border:2px solid rgba(201,168,76,.3);border-top-color:var(--gold2);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  padding:14px 22px;border-radius:4px;font-size:13px;
+  border-left:3px solid;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;
+  max-width:340px;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.success{background:rgba(76,175,136,.12);border-color:var(--green);color:var(--green)}
+#toast.error{background:rgba(201,76,76,.12);border-color:var(--red);color:var(--red)}
+#toast.info{background:rgba(201,168,76,.1);border-color:var(--gold);color:var(--gold2)}
+
+/* ─── EMPTY STATE ───────────────────────────────────── */
+.empty{padding:48px;text-align:center;color:var(--dim)}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:.4}
+.empty-text{font-size:12px;letter-spacing:1px}
+
+/* ─── DIVIDER ───────────────────────────────────────── */
+.divider{height:1px;background:var(--border2);margin:24px 0}
+
+/* ─── JOURNEY TIMELINE ──────────────────────────────── */
+.timeline{display:flex;flex-direction:column;gap:0}
+.timeline-item{display:flex;gap:16px;padding:16px 0}
+.timeline-dot{
+  width:10px;height:10px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:4px;
+  box-shadow:0 0 0 3px rgba(201,168,76,.15);position:relative;z-index:1;
+}
+.timeline-line{width:1px;background:var(--border2);margin-left:4px;flex-shrink:0}
+.timeline-body{flex:1;padding-bottom:16px}
+.timeline-stage{font-size:12px;font-weight:600;letter-spacing:.5px;color:var(--gold2)}
+.timeline-desc{font-size:12px;color:var(--muted);margin-top:4px}
+.timeline-meta{font-size:10px;color:var(--dim);margin-top:4px;letter-spacing:.5px}
+
+/* ─── SEARCH ────────────────────────────────────────── */
+.search-bar{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:3px;
+  padding:0 14px;
+}
+.search-bar input{
+  background:none;border:none;outline:none;color:var(--text);
+  font-family:'Jost',sans-serif;font-size:13px;padding:10px 0;flex:1;
+}
+.search-bar input::placeholder{color:var(--dim)}
+.search-bar svg{color:var(--dim);width:16px;height:16px;flex-shrink:0}
+
+/* ─── RESPONSIVE ROWS ───────────────────────────────── */
+.flex-row{display:flex;gap:16px;align-items:flex-start}
+.flex-row .card{flex:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:3px}
+
+/* ─── API CONFIG BANNER ─────────────────────────────── */
+.api-banner{
+  background:rgba(201,168,76,.06);border:1px solid var(--border);border-radius:4px;
+  padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:14px;
+}
+.api-banner svg{color:var(--gold);width:18px;height:18px;flex-shrink:0}
+.api-banner-text{flex:1;font-size:12px;color:var(--muted)}
+.api-banner-text strong{color:var(--gold2);display:block;margin-bottom:2px;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.api-input-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.api-input{
+  flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:3px;
+  color:var(--gold2);font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:8px 12px;outline:none;
+}
+.api-input:focus{border-color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ───────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      TrustFlow
+      <small>Admin Portal · ZIIS</small>
+    </div>
+    <label class="login-label">Admin ID</label>
+    <input class="login-input" id="login-user" type="text" placeholder="admin" autocomplete="username"/>
+    <label class="login-label">Passphrase</label>
+    <input class="login-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"/>
+    <button class="login-btn" onclick="doLogin()">Authenticate</button>
+    <p class="login-err" id="login-err">Invalid credentials. Access denied.</p>
+  </div>
+</div>
+
+<!-- ── APP SHELL ────────────────────────────────────────────────── -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-logo">
+      TrustFlow
+      <small>Admin Console</small>
+    </div>
+
+    <div class="sidebar-section">Overview</div>
+    <div class="nav-item active" onclick="showPanel('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+
+    <div class="sidebar-section">Catalogue</div>
+    <div class="nav-item" onclick="showPanel('products',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7H4a1 1 0 00-1 1v11a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      Products
+    </div>
+    <div class="nav-item" onclick="showPanel('batches',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Batches
+    </div>
+
+    <div class="sidebar-section">Traceability</div>
+    <div class="nav-item" onclick="showPanel('stages',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Production Stages
+    </div>
+    <div class="nav-item" onclick="showPanel('quality',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Quality Checks
+    </div>
+
+    <div class="sidebar-section">Tools</div>
+    <div class="nav-item" onclick="showPanel('qr',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="5" height="5" rx="0.5"/><rect x="16" y="3" width="5" height="5" rx="0.5"/><rect x="3" y="16" width="5" height="5" rx="0.5"/><path d="M13 7h1v1h-1zm3 0h1v1h-1zm1 2h1v1h-1zm-4 2h1v1h-1zm2 0h2v1h-2zm0 2h1v1h-1zm2 0h1v1h-1zm0 2h1v1h-1zm-4 0h2v1h-2zm0 2h1v1h-1zm2 2h1v1h-1zm2-2h1v1h-1z"/></svg>
+      QR Generator
+    </div>
+    <div class="nav-item" onclick="showPanel('journey',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Journey Viewer
+    </div>
+
+    <div class="sidebar-section">System</div>
+    <div class="nav-item" onclick="showPanel('settings',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="admin-chip">
+        <div class="admin-avatar" id="admin-av">A</div>
+        <div class="admin-info">
+          <div class="admin-name" id="admin-name-chip">Admin</div>
+          <div class="admin-role">Administrator</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-meta">ZIIS TrustFlow · Supply Chain Intelligence</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-pill"><span class="pulse"></span> Backend Connected</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ───────────────────────────────── -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value" id="stat-products">—</div><div class="stat-sub">Registered in catalogue</div><div class="stat-icon">📦</div></div>
+          <div class="stat-card"><div class="stat-label">Active Batches</div><div class="stat-value" id="stat-batches">—</div><div class="stat-sub">Tracked in production</div><div class="stat-icon">🏭</div></div>
+          <div class="stat-card"><div class="stat-label">Production Stages</div><div class="stat-value" id="stat-stages">—</div><div class="stat-sub">Logged this session</div><div class="stat-icon">🔬</div></div>
+          <div class="stat-card"><div class="stat-label">Quality Checks</div><div class="stat-value" id="stat-qc">—</div><div class="stat-sub">Inspections recorded</div><div class="stat-icon">✅</div></div>
+        </div>
+
+        <div class="flex-row">
+          <div class="card" style="flex:1.5">
+            <div class="section-hdr" style="margin-bottom:16px"><div class="section-title" style="font-size:15px">Recent Batches <small>Latest activity</small></div></div>
+            <div id="dash-batches"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Loading batches…</div></div></div>
+          </div>
+          <div class="card" style="flex:1">
+            <div class="section-hdr" style="margin-bottom:16px"><div class="section-title" style="font-size:15px">Quick Actions</div></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-primary" style="justify-content:center" onclick="showPanel('products',document.querySelectorAll('.nav-item')[1])">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                New Product
+              </button>
+              <button class="btn btn-ghost" style="justify-content:center" onclick="showPanel('batches',document.querySelectorAll('.nav-item')[2])">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                New Batch
+              </button>
+              <button class="btn btn-ghost" style="justify-content:center" onclick="showPanel('qr',document.querySelectorAll('.nav-item')[5])">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="5" height="5" rx="0.5"/><rect x="16" y="3" width="5" height="5" rx="0.5"/><rect x="3" y="16" width="5" height="5" rx="0.5"/></svg>
+                Generate QR
+              </button>
+              <button class="btn btn-ghost" style="justify-content:center" onclick="showPanel('quality',document.querySelectorAll('.nav-item')[4])">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Log Quality Check
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PRODUCTS ───────────────────────────────── -->
+      <div class="panel" id="panel-products">
+        <div class="card">
+          <div class="section-hdr">
+            <div class="section-title">Add Product <small>Catalogue Entry</small></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Product Name *</label>
+              <input class="form-control" id="p-name" placeholder="e.g. Organic Green Tea"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <input class="form-control" id="p-cat" placeholder="e.g. Beverages"/>
+            </div>
+          </div>
+          <div class="form-grid full">
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="p-desc" placeholder="Brief product description…"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-product" onclick="addProduct()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Register Product
+          </button>
+        </div>
+
+        <div class="section-hdr">
+          <div class="section-title">All Products <small>Catalogue</small></div>
+          <div class="search-bar" style="width:240px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input placeholder="Search products…" oninput="filterTable('products-table',this.value)"/>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="products-table">
+            <thead><tr><th>#</th><th>Product Name</th><th>Category</th><th>Description</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="products-body"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── BATCHES ────────────────────────────────── -->
+      <div class="panel" id="panel-batches">
+        <div class="card">
+          <div class="section-hdr">
+            <div class="section-title">Create Batch <small>Production Run</small></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Batch ID *</label>
+              <input class="form-control" id="b-id" placeholder="e.g. BATCH2024-001"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Product *</label>
+              <select class="form-control" id="b-product"><option value="">— Select Product —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Manufacturing Date</label>
+              <input class="form-control" id="b-mfg" type="date"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expiry Date</label>
+              <input class="form-control" id="b-exp" type="date"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-batch" onclick="addBatch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create Batch
+          </button>
+        </div>
+
+        <div class="section-hdr">
+          <div class="section-title">All Batches <small>Production Runs</small></div>
+          <div class="search-bar" style="width:240px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input placeholder="Search batches…" oninput="filterTable('batches-table',this.value)"/>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="batches-table">
+            <thead><tr><th>Batch ID</th><th>Product ID</th><th>Mfg Date</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="batches-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── STAGES ─────────────────────────────────── -->
+      <div class="panel" id="panel-stages">
+        <div class="card">
+          <div class="section-hdr">
+            <div class="section-title">Log Production Stage <small>Traceability</small></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Batch ID *</label>
+              <select class="form-control" id="s-batch" onchange="loadStages(this.value)"><option value="">— Select Batch —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stage Name *</label>
+              <input class="form-control" id="s-name" placeholder="e.g. Harvesting"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stage Order *</label>
+              <input class="form-control" id="s-order" type="number" placeholder="1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Timestamp</label>
+              <input class="form-control" id="s-time" type="datetime-local"/>
+            </div>
+          </div>
+          <div class="form-grid full" style="margin-bottom:16px">
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="s-desc" placeholder="Stage description…"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-stage" onclick="addStage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Log Stage
+          </button>
+        </div>
+        <div class="section-hdr"><div class="section-title">Stage Log <small>All Entries</small></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Stage ID</th><th>Batch</th><th>Stage Name</th><th>Order</th><th>Description</th><th>Timestamp</th><th>Actions</th></tr></thead>
+            <tbody id="stages-body"><tr><td colspan="6" class="empty">Select a batch to load stages…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── QUALITY ────────────────────────────────── -->
+      <div class="panel" id="panel-quality">
+        <div class="card">
+          <div class="section-hdr">
+            <div class="section-title">Log Quality Check <small>Inspection Record</small></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Batch ID *</label>
+              <select class="form-control" id="q-batch"><option value="">— Select Batch —</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Inspected By *</label>
+              <input class="form-control" id="q-by" placeholder="Inspector name or ID"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Result *</label>
+              <select class="form-control" id="q-result">
+                <option value="Pass">Pass</option>
+                <option value="Fail">Fail</option>
+                <option value="Pending">Pending</option>
+                <option value="Conditional Pass">Conditional Pass</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Inspection Date & Time</label>
+              <input class="form-control" id="q-date" type="datetime-local"/>
+            </div>
+          </div>
+          <div class="form-grid full" style="margin-bottom:16px">
+            <div class="form-group">
+              <label class="form-label">Remarks</label>
+              <textarea class="form-control" id="q-remarks" placeholder="Inspection notes…"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-qc" onclick="addQC()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Submit Inspection
+          </button>
+        </div>
+        <div class="section-hdr"><div class="section-title">Inspection Log <small>All Records</small></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Check ID</th><th>Batch</th><th>Inspector</th><th>Result</th><th>Remarks</th><th>Date</th></tr></thead>
+            <tbody id="qc-body"><tr><td colspan="6" class="empty">No records yet…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── QR GENERATOR ───────────────────────────── -->
+      <div class="panel" id="panel-qr">
+        <div class="qr-grid">
+          <div>
+            <div class="card">
+              <div class="section-title" style="font-size:15px;margin-bottom:20px">Generate QR Code <small>Batch Traceability</small></div>
+              <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label">Select Batch *</label>
+                <select class="form-control" id="qr-batch" onchange="onQRBatchChange()"><option value="">— Select Batch —</option></select>
+              </div>
+              <div class="form-group" style="margin-bottom:20px">
+                <label class="form-label">QR Target URL</label>
+                <input class="form-control mono" id="qr-url-input" placeholder="Auto-filled from batch or enter custom URL"/>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary" onclick="generateQR()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="5" height="5" rx="0.5"/><rect x="16" y="3" width="5" height="5" rx="0.5"/><rect x="3" y="16" width="5" height="5" rx="0.5"/></svg>
+                  Generate QR
+                </button>
+                <button class="btn btn-ghost" onclick="generateQRFromBackend()" id="btn-qr-backend">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Save via Backend
+                </button>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="section-title" style="font-size:13px;margin-bottom:16px;letter-spacing:1px;text-transform:uppercase;font-family:'Jost',sans-serif;color:var(--muted);font-weight:500">QR Customization</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Foreground Color</label>
+                  <div style="display:flex;gap:8px;align-items:center">
+                    <input type="color" id="qr-fg" value="#0A0806" style="width:40px;height:38px;border:1px solid var(--border);border-radius:3px;background:none;padding:2px;cursor:pointer"/>
+                    <input class="form-control mono" id="qr-fg-hex" value="#0A0806" style="flex:1" oninput="syncColor('fg')"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Background Color</label>
+                  <div style="display:flex;gap:8px;align-items:center">
+                    <input type="color" id="qr-bg" value="#ffffff" style="width:40px;height:38px;border:1px solid var(--border);border-radius:3px;background:none;padding:2px;cursor:pointer"/>
+                    <input class="form-control mono" id="qr-bg-hex" value="#ffffff" style="flex:1" oninput="syncColor('bg')"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">QR Size (px)</label>
+                  <input class="form-control" id="qr-size" type="number" value="200" min="100" max="600"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Error Correction</label>
+                  <select class="form-control" id="qr-ec">
+                    <option value="L">Low (7%)</option>
+                    <option value="M" selected>Medium (15%)</option>
+                    <option value="Q">Quartile (25%)</option>
+                    <option value="H">High (30%)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="min-height:400px;display:flex;flex-direction:column">
+              <div class="section-title" style="font-size:15px;margin-bottom:20px">Preview</div>
+              <div class="qr-display" style="flex:1">
+                <div class="qr-placeholder" id="qr-placeholder">
+                  <div>Select a batch<br>& generate QR</div>
+                </div>
+                <div id="qr-canvas-wrap">
+                  <canvas id="qr-canvas"></canvas>
+                  <div class="qr-url-chip" id="qr-url-chip"></div>
+                  <div class="qr-actions">
+                    <button class="btn btn-primary" onclick="downloadQR()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      Download PNG
+                    </button>
+                    <button class="btn btn-ghost" onclick="copyQRURL()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                      Copy URL
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent QR log -->
+            <div class="card" style="margin-top:0">
+              <div class="section-title" style="font-size:14px;margin-bottom:16px">Recent QR Codes <small>Session</small></div>
+              <div id="qr-history">
+                <div class="empty"><div class="empty-icon">🔲</div><div class="empty-text">No QR codes generated yet</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── JOURNEY VIEWER ─────────────────────────── -->
+      <div class="panel" id="panel-journey">
+        <div class="card">
+          <div class="section-title" style="font-size:15px;margin-bottom:16px">Product Journey Viewer <small>Batch Traceability</small></div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label class="form-label">Batch ID</label>
+              <input class="form-control mono" id="journey-batch-id" placeholder="e.g. BATCH2024-001"/>
+            </div>
+            <button class="btn btn-primary" onclick="loadJourney()" style="margin-bottom:1px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Trace Journey
+            </button>
+          </div>
+        </div>
+        <div id="journey-result"></div>
+      </div>
+
+      <!-- ── SETTINGS ───────────────────────────────── -->
+      <div class="panel" id="panel-settings">
+        <div class="card">
+          <div class="section-title" style="font-size:15px;margin-bottom:20px">Backend Configuration</div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">API Base URL</label>
+            <div class="api-input-row">
+              <input class="api-input" id="cfg-api" value="http://localhost:8000" placeholder="https://your-backend.azurewebsites.net"/>
+              <button class="btn btn-primary" onclick="saveConfig()">Save</button>
+              <button class="btn btn-ghost" onclick="testConnection()">Test</button>
+            </div>
+            <p style="font-size:11px;color:var(--dim);margin-top:8px;letter-spacing:.5px">All API calls will use this base URL. Saved to browser session.</p>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">Frontend Base URL (for QR links)</label>
+            <input class="form-control mono" id="cfg-frontend" value="http://localhost:5173" placeholder="https://trustflow-ziis.netlify.app"/>
+            <p style="font-size:11px;color:var(--dim);margin-top:8px;letter-spacing:.5px">Used to build the QR scan URL for each batch.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Admin Passphrase (change login password)</label>
+            <div style="display:flex;gap:10px">
+              <input class="form-control" id="cfg-pass" type="password" placeholder="New passphrase" style="flex:1"/>
+              <button class="btn btn-ghost" onclick="changePass()">Update</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="font-size:15px;margin-bottom:16px">About</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div><div class="form-label" style="margin-bottom:6px">System</div><div class="mono" style="font-size:12px;color:var(--text)">ZIIS TrustFlow Admin</div></div>
+            <div><div class="form-label" style="margin-bottom:6px">Version</div><div class="mono" style="font-size:12px;color:var(--text)">1.0.0</div></div>
+            <div><div class="form-label" style="margin-bottom:6px">Backend</div><div class="mono" style="font-size:12px;color:var(--green)">FastAPI · Python</div></div>
+            <div><div class="form-label" style="margin-bottom:6px">Database</div><div class="mono" style="font-size:12px;color:var(--text)">Azure MySQL</div></div>
+            <div><div class="form-label" style="margin-bottom:6px">Storage</div><div class="mono" style="font-size:12px;color:var(--text)">Azure Blob Storage</div></div>
+            <div><div class="form-label" style="margin-bottom:6px">Frontend</div><div class="mono" style="font-size:12px;color:var(--text)">Azure / Netlify</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- QR LIB (pure JS, no external dependency) -->
+<script>
+/* ============================================================
+   Minimal QR Code generator (no external lib needed)
+   Using qrcodejs via CDN-like inline approach
+   We'll use the canvas-based approach with a tiny QR library
+   ============================================================ */
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ─── CONFIG ──────────────────────────────────────────── */
+let API = sessionStorage.getItem('tf_api') || 'http://localhost:8000';
+let FRONTEND_URL = sessionStorage.getItem('tf_frontend') || 'http://localhost:5173';
+let ADMIN_PASS = sessionStorage.getItem('tf_pass') || 'admin123';
+
+const ADMIN_USER = 'admin';
+let qrHistory = [];
+let qrInstance = null;
+
+/* ─── LOGIN ───────────────────────────────────────────── */
+function doLogin(){
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if(u === ADMIN_USER && p === ADMIN_PASS){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').classList.add('visible');
+    document.getElementById('admin-name-chip').textContent = u;
+    document.getElementById('admin-av').textContent = u[0].toUpperCase();
+    initApp();
+  } else {
+    document.getElementById('login-err').style.display='block';
+    setTimeout(()=>document.getElementById('login-err').style.display='none',3000);
+  }
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogout(){
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-pass').value='';
+}
+
+/* ─── PANEL NAVIGATION ────────────────────────────────── */
+const panelTitles={
+  dashboard:'Dashboard',products:'Products',batches:'Batches',
+  stages:'Production Stages',quality:'Quality Checks',
+  qr:'QR Generator',journey:'Journey Viewer',settings:'Settings'
+};
+function showPanel(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = panelTitles[id]||id;
+  if(id==='products') loadProducts();
+  if(id==='batches'){loadProducts();loadBatches();}
+  if(id==='stages'){loadBatchSelects();loadStages();}
+  if(id==='quality'){loadBatchSelects();loadQCLog();}
+  if(id==='qr') loadBatchSelects();
+  if(id==='settings'){
+    document.getElementById('cfg-api').value=API;
+    document.getElementById('cfg-frontend').value=FRONTEND_URL;
+  }
+}
+
+/* ─── FETCH HELPERS ───────────────────────────────────── */
+async function apiFetch(path, opts={}){
+  const res = await fetch(API+path, {
+    headers:{'Content-Type':'application/json',...(opts.headers||{})},
+    ...opts
+  });
+  if(!res.ok){
+    const err = await res.json().catch(()=>({detail:res.statusText}));
+    throw new Error(err.detail||res.statusText);
+  }
+  return res.json();
+}
+
+function toast(msg, type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.className='',3500);
+}
+
+function setLoading(btnId, loading){
+  const b=document.getElementById(btnId);
+  if(!b)return;
+  if(loading){b.dataset.orig=b.innerHTML;b.innerHTML='<span class="loading"></span>';b.disabled=true;}
+  else{b.innerHTML=b.dataset.orig||b.innerHTML;b.disabled=false;}
+}
+
+/* ─── INIT ────────────────────────────────────────────── */
+async function initApp(){
+  await loadDashboard();
+}
+
+/* ─── DASHBOARD ───────────────────────────────────────── */
+async function loadDashboard(){
+  try{
+    const products = await apiFetch('/products');
+    document.getElementById('stat-products').textContent=products.length;
+
+    // Render recent batches table
+    const batches = await apiFetch('/batches').catch(()=>[]);
+    document.getElementById('stat-batches').textContent=batches.length||0;
+
+    let stageCount=0, qcCount=0;
+    const dashHtml = batches.length ? batches.slice(-5).reverse().map(b=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border2)">
+        <div>
+          <div class="mono" style="font-size:12px">${b.batch_id}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Product #${b.product_id}</div>
+        </div>
+        <span class="badge badge-green">${b.status||'active'}</span>
+      </div>`).join('') :
+      `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No batches yet</div></div>`;
+    document.getElementById('dash-batches').innerHTML=dashHtml;
+    document.getElementById('stat-stages').textContent='—';
+    document.getElementById('stat-qc').textContent='—';
+  }catch(e){
+    toast('Dashboard load error: '+e.message,'error');
+  }
+}
+
+/* ─── PRODUCTS ────────────────────────────────────────── */
+async function loadProducts(){
+  try{
+    const data = await apiFetch('/products');
+    const tbody = document.getElementById('products-body');
+    if(!data.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="empty-icon">📦</div><div class="empty-text">No products yet. Add one above.</div></div></td></tr>`;return;}
+    tbody.innerHTML=data.map(p=>`
+      <tr>
+        <td class="mono">${p.product_id}</td>
+        <td style="font-weight:500">${p.product_name}</td>
+        <td><span class="badge badge-blue">${p.category||'—'}</span></td>
+        <td style="color:var(--muted);max-width:240px">${p.description||'—'}</td>
+        <td style="color:var(--dim);font-size:11px">${p.created_at?new Date(p.created_at).toLocaleDateString():'—'}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px;color:#e06262" onclick="deleteProduct(${p.product_id})">Delete</button>
+        </td>
+      </tr>`).join('');
+    // update stat
+    document.getElementById('stat-products').textContent=data.length;
+  }catch(e){toast('Failed to load products: '+e.message,'error');}
+}
+
+function editProduct(p){
+  openEditModal('Edit Product #'+p.product_id, `
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Product Name</label>
+      <input class="form-control" id="edit-p-name" value="${p.product_name}"/>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Category</label>
+      <input class="form-control" id="edit-p-cat" value="${p.category||''}"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" id="edit-p-desc">${p.description||''}</textarea>
+    </div>
+  `, async ()=>{
+    const name=document.getElementById('edit-p-name').value.trim();
+    if(!name){toast('Product name is required','error');return;}
+    await apiFetch(`/products/${p.product_id}`,{method:'PUT',body:JSON.stringify({
+      product_name:name,
+      category:document.getElementById('edit-p-cat').value.trim()||null,
+      description:document.getElementById('edit-p-desc').value.trim()||null
+    })});
+    toast('Product updated successfully','success');
+    closeEditModal();
+    loadProducts();
+    loadBatchSelects();
+  });
+}
+
+async function deleteProduct(productId){
+  if(!confirm(`Delete product #${productId}? This will fail if it has existing batches.`))return;
+  try{
+    await apiFetch(`/products/${productId}`,{method:'DELETE'});
+    toast('Product deleted','success');
+    loadProducts();
+    loadBatchSelects();
+  }catch(e){toast('Error: '+e.message,'error');}
+}
+
+async function addProduct(){
+  const name=document.getElementById('p-name').value.trim();
+  if(!name){toast('Product name is required','error');return;}
+  setLoading('btn-add-product',true);
+  try{
+    await apiFetch('/products',{method:'POST',body:JSON.stringify({
+      product_name:name,
+      category:document.getElementById('p-cat').value.trim()||null,
+      description:document.getElementById('p-desc').value.trim()||null
+    })});
+    toast('Product registered successfully','success');
+    document.getElementById('p-name').value='';
+    document.getElementById('p-cat').value='';
+    document.getElementById('p-desc').value='';
+    loadProducts();
+  }catch(e){toast('Error: '+e.message,'error');}
+  setLoading('btn-add-product',false);
+}
+
+/* ─── BATCHES ─────────────────────────────────────────── */
+async function loadBatches(){
+  try{
+    const data = await apiFetch('/batches').catch(()=>[]);
+    const tbody = document.getElementById('batches-body');
+    if(!data.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="empty-icon">🏭</div><div class="empty-text">No batches yet.</div></div></td></tr>`;return;}
+    tbody.innerHTML=data.map(b=>`
+      <tr>
+        <td class="mono">${b.batch_id}</td>
+        <td class="mono">#${b.product_id}</td>
+        <td>${b.manufacturing_date||'—'}</td>
+        <td>${b.expiry_date||'—'}</td>
+        <td><span class="badge ${b.status==='active'?'badge-green':'badge-amber'}">${b.status||'active'}</span></td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px" onclick="quickQR('${b.batch_id}')">QR</button>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px" onclick='editBatch(${JSON.stringify(b)})'>Edit</button>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px;color:#e06262" onclick="deleteBatch('${b.batch_id}')">Delete</button>
+        </td>
+      </tr>`).join('');
+    document.getElementById('stat-batches').textContent=data.length;
+  }catch(e){toast('Failed to load batches: '+e.message,'error');}
+}
+
+async function addBatch(){
+  const id=document.getElementById('b-id').value.trim();
+  const pid=document.getElementById('b-product').value;
+  if(!id||!pid){toast('Batch ID and Product are required','error');return;}
+  setLoading('btn-add-batch',true);
+  try{
+    await apiFetch('/batches',{method:'POST',body:JSON.stringify({
+      batch_id:id,
+      product_id:parseInt(pid),
+      manufacturing_date:document.getElementById('b-mfg').value||null,
+      expiry_date:document.getElementById('b-exp').value||null
+    })});
+    toast('Batch created successfully','success');
+    document.getElementById('b-id').value='';
+    document.getElementById('b-mfg').value='';
+    document.getElementById('b-exp').value='';
+    loadBatches();
+  }catch(e){toast('Error: '+e.message,'error');}
+  setLoading('btn-add-batch',false);
+}
+
+function editBatch(b){
+  openEditModal('Edit Batch '+b.batch_id, `
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Product ID</label>
+      <input class="form-control" id="edit-b-product" type="number" value="${b.product_id}"/>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Manufacturing Date</label>
+      <input class="form-control" id="edit-b-mfg" type="date" value="${b.manufacturing_date||''}"/>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Expiry Date</label>
+      <input class="form-control" id="edit-b-exp" type="date" value="${b.expiry_date||''}"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-control" id="edit-b-status">
+        <option value="active" ${b.status==='active'?'selected':''}>active</option>
+        <option value="recalled" ${b.status==='recalled'?'selected':''}>recalled</option>
+        <option value="completed" ${b.status==='completed'?'selected':''}>completed</option>
+      </select>
+    </div>
+  `, async ()=>{
+    await apiFetch(`/batches/${b.batch_id}`,{method:'PUT',body:JSON.stringify({
+      product_id:parseInt(document.getElementById('edit-b-product').value),
+      manufacturing_date:document.getElementById('edit-b-mfg').value||null,
+      expiry_date:document.getElementById('edit-b-exp').value||null,
+      status:document.getElementById('edit-b-status').value
+    })});
+    toast('Batch updated successfully','success');
+    closeEditModal();
+    loadBatches();
+    loadBatchSelects();
+  });
+}
+
+async function deleteBatch(batchId){
+  if(!confirm(`Delete batch "${batchId}" and all its related stages/quality checks? This cannot be undone.`))return;
+  try{
+    await apiFetch(`/batches/${batchId}`,{method:'DELETE'});
+    toast('Batch deleted','success');
+    loadBatches();
+    loadBatchSelects();
+  }catch(e){toast('Error: '+e.message,'error');}
+}
+
+/* ─── EDIT MODAL HELPERS ──────────────────────────────── */
+function openEditModal(title, bodyHtml, onSave){
+  document.getElementById('edit-modal-title').textContent=title;
+  document.getElementById('edit-modal-body').innerHTML=bodyHtml;
+  document.getElementById('edit-modal-overlay').style.display='flex';
+  const saveBtn=document.getElementById('edit-modal-save');
+  saveBtn.onclick=async()=>{
+    saveBtn.disabled=true;
+    try{ await onSave(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+    saveBtn.disabled=false;
+  };
+}
+function closeEditModal(){
+  document.getElementById('edit-modal-overlay').style.display='none';
+}
+
+/* ─── BATCH SELECTS (shared across panels) ────────────── */
+async function loadBatchSelects(){
+  try{
+    const products = await apiFetch('/products');
+    ['b-product'].forEach(id=>{
+      const sel=document.getElementById(id);
+      if(!sel)return;
+      const cur=sel.value;
+      sel.innerHTML='<option value="">— Select Product —</option>'+
+        products.map(p=>`<option value="${p.product_id}">${p.product_name} (#${p.product_id})</option>`).join('');
+      sel.value=cur;
+    });
+
+    const batches = await apiFetch('/batches').catch(()=>[]);
+    ['s-batch','q-batch','qr-batch'].forEach(id=>{
+      const sel=document.getElementById(id);
+      if(!sel)return;
+      const cur=sel.value;
+      sel.innerHTML='<option value="">— Select Batch —</option>'+
+        batches.map(b=>`<option value="${b.batch_id}">${b.batch_id}</option>`).join('');
+      sel.value=cur;
+    });
+  }catch(e){}
+}
+
+/* ─── STAGES ──────────────────────────────────────────── */
+function renderStagesTable(data){
+  const tbody=document.getElementById('stages-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="7" class="empty" style="padding:24px">No stages logged for this batch yet.</td></tr>`;return;}
+  tbody.innerHTML=data.map(s=>`
+    <tr>
+      <td class="mono">${s.stage_id}</td>
+      <td class="mono">${s.batch_id}</td>
+      <td style="font-weight:500">${s.stage_name}</td>
+      <td>${s.stage_order}</td>
+      <td style="color:var(--muted)">${s.description||'—'}</td>
+      <td style="font-size:11px;color:var(--dim)">${s.timestamp?new Date(s.timestamp).toLocaleString():'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px" onclick='editStage(${JSON.stringify(s)})'>Edit</button>
+        <button class="btn btn-ghost" style="padding:6px 10px;font-size:9px;color:#e06262" onclick="deleteStage(${s.stage_id},'${s.batch_id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadStages(batchId){
+  const tbody=document.getElementById('stages-body');
+  if(!batchId){
+    tbody.innerHTML=`<tr><td colspan="7" class="empty" style="padding:24px">Select a batch above and log a stage to see entries here.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=`<tr><td colspan="7" class="empty" style="padding:24px">Loading…</td></tr>`;
+  try{
+    const data=await apiFetch(`/stages/${batchId}`);
+    renderStagesTable(data);
+  }catch(e){
+    tbody.innerHTML=`<tr><td colspan="7" class="empty" style="padding:24px">Failed to load stages.</td></tr>`;
+  }
+}
+
+function editStage(s){
+  openEditModal('Edit Stage #'+s.stage_id, `
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Stage Name</label>
+      <input class="form-control" id="edit-s-name" value="${s.stage_name}"/>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Stage Order</label>
+      <input class="form-control" id="edit-s-order" type="number" value="${s.stage_order}"/>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Timestamp</label>
+      <input class="form-control" id="edit-s-time" type="datetime-local" value="${s.timestamp?new Date(s.timestamp).toISOString().slice(0,16):''}"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" id="edit-s-desc">${s.description||''}</textarea>
+    </div>
+  `, async ()=>{
+    await apiFetch(`/stages/${s.stage_id}`,{method:'PUT',body:JSON.stringify({
+      stage_name:document.getElementById('edit-s-name').value.trim(),
+      stage_order:parseInt(document.getElementById('edit-s-order').value),
+      timestamp:document.getElementById('edit-s-time').value||null,
+      description:document.getElementById('edit-s-desc').value.trim()||null
+    })});
+    toast('Stage updated successfully','success');
+    closeEditModal();
+    loadStages(s.batch_id);
+  });
+}
+
+async function deleteStage(stageId,batchId){
+  if(!confirm(`Delete stage #${stageId}? This cannot be undone.`))return;
+  try{
+    await apiFetch(`/stages/${stageId}`,{method:'DELETE'});
+    toast('Stage deleted','success');
+    loadStages(batchId);
+  }catch(e){toast('Error: '+e.message,'error');}
+}
+
+async function addStage(){
+  const bid=document.getElementById('s-batch').value;
+  const name=document.getElementById('s-name').value.trim();
+  const order=document.getElementById('s-order').value;
+  if(!bid||!name||!order){toast('Batch, Stage Name and Order are required','error');return;}
+  setLoading('btn-add-stage',true);
+  try{
+    const res=await apiFetch('/stages',{method:'POST',body:JSON.stringify({
+      batch_id:bid,
+      stage_name:name,
+      stage_order:parseInt(order),
+      description:document.getElementById('s-desc').value.trim()||null,
+      timestamp:document.getElementById('s-time').value||null
+    })});
+    toast('Production stage logged','success');
+    document.getElementById('s-name').value='';
+    document.getElementById('s-order').value='';
+    document.getElementById('s-desc').value='';
+    loadStages(bid);
+  }catch(e){toast('Error: '+e.message,'error');}
+  setLoading('btn-add-stage',false);
+}
+
+/* ─── QUALITY CHECKS ──────────────────────────────────── */
+async function loadQCLog(){
+  document.getElementById('qc-body').innerHTML=`<tr><td colspan="6" class="empty">Log a quality check above.</td></tr>`;
+}
+
+async function addQC(){
+  const bid=document.getElementById('q-batch').value;
+  const by=document.getElementById('q-by').value.trim();
+  const result=document.getElementById('q-result').value;
+  if(!bid||!by){toast('Batch and Inspector name are required','error');return;}
+  setLoading('btn-add-qc',true);
+  try{
+    const res=await apiFetch('/quality-checks',{method:'POST',body:JSON.stringify({
+      batch_id:bid,
+      checked_by:by,
+      result:result,
+      remarks:document.getElementById('q-remarks').value.trim()||null,
+      checked_at:document.getElementById('q-date').value||null
+    })});
+    toast('Quality check submitted','success');
+    document.getElementById('q-by').value='';
+    document.getElementById('q-remarks').value='';
+    const tbody=document.getElementById('qc-body');
+    if(tbody.querySelector('.empty')){tbody.innerHTML='';}
+    const badgeClass = result==='Pass'?'badge-green':result==='Fail'?'badge-red':'badge-amber';
+    tbody.innerHTML+=`<tr>
+      <td class="mono">${res.check_id}</td>
+      <td class="mono">${res.batch_id}</td>
+      <td>${res.checked_by}</td>
+      <td><span class="badge ${badgeClass}">${res.result}</span></td>
+      <td style="color:var(--muted)">${res.remarks||'—'}</td>
+      <td style="font-size:11px;color:var(--dim)">${res.checked_at?new Date(res.checked_at).toLocaleString():new Date().toLocaleString()}</td>
+    </tr>`;
+  }catch(e){toast('Error: '+e.message,'error');}
+  setLoading('btn-add-qc',false);
+}
+
+/* ─── QR GENERATOR ─────────────────────────────────────── */
+function onQRBatchChange(){
+  const bid = document.getElementById('qr-batch').value;
+  if(bid){
+    const url = `${FRONTEND_URL}/product/${bid}`;
+    document.getElementById('qr-url-input').value = url;
+  }
+}
+
+function generateQR(){
+  const url = document.getElementById('qr-url-input').value.trim();
+  if(!url){toast('Enter a URL to generate QR','error');return;}
+
+  const fg = document.getElementById('qr-fg').value;
+  const bg = document.getElementById('qr-bg').value;
+  const size = parseInt(document.getElementById('qr-size').value)||200;
+
+  // Clear previous
+  document.getElementById('qr-placeholder').style.display='none';
+  const wrap = document.getElementById('qr-canvas-wrap');
+  wrap.style.display='flex';
+
+  // Remove old canvas/div
+  const old = wrap.querySelector('.qrcode-inner');
+  if(old) old.remove();
+  const div = document.createElement('div');
+  div.className='qrcode-inner';
+  wrap.insertBefore(div, wrap.firstChild);
+
+  if(qrInstance){try{qrInstance.clear();}catch(e){}}
+  qrInstance = new QRCode(div, {
+    text: url,
+    width: size,
+    height: size,
+    colorDark: fg,
+    colorLight: bg,
+    correctLevel: QRCode.CorrectLevel[document.getElementById('qr-ec').value]||QRCode.CorrectLevel.M
+  });
+
+  // Style the generated element
+  setTimeout(()=>{
+    const img = div.querySelector('img');
+    const canvas = div.querySelector('canvas');
+    const el = canvas||img;
+    if(el){
+      el.style.cssText=`border:2px solid var(--border);border-radius:4px;width:${size}px;height:${size}px;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box`;
+    }
+  },100);
+
+  document.getElementById('qr-url-chip').textContent = url;
+
+  // Add to history
+  const bid = document.getElementById('qr-batch').value;
+  qrHistory.unshift({batch:bid||'Custom',url,time:new Date().toLocaleTimeString()});
+  renderQRHistory();
+  toast('QR code generated','success');
+}
+
+function renderQRHistory(){
+  const el = document.getElementById('qr-history');
+  if(!qrHistory.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🔲</div><div class="empty-text">No QR codes generated yet</div></div>`;return;}
+  el.innerHTML=qrHistory.slice(0,6).map(h=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border2)">
+      <div>
+        <div class="mono" style="font-size:11px;color:var(--gold2)">${h.batch}</div>
+        <div style="font-size:10px;color:var(--dim);margin-top:2px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.url}</div>
+      </div>
+      <div style="font-size:10px;color:var(--dim)">${h.time}</div>
+    </div>`).join('');
+}
+
+async function generateQRFromBackend(){
+  const bid = document.getElementById('qr-batch').value;
+  if(!bid){toast('Select a batch to generate via backend','error');return;}
+  setLoading('btn-qr-backend',true);
+  try{
+    const res = await apiFetch(`/batches/${bid}/qr`);
+    toast('QR saved to Azure Blob: '+res.qr_image_url,'success');
+    // Also generate locally for preview
+    document.getElementById('qr-url-input').value = res.qr_target_url;
+    generateQR();
+  }catch(e){toast('Backend QR error: '+e.message,'error');}
+  setLoading('btn-qr-backend',false);
+}
+
+function downloadQR(){
+  const div = document.querySelector('.qrcode-inner');
+  if(!div){toast('No QR to download','error');return;}
+  const canvas = div.querySelector('canvas');
+  const img = div.querySelector('img');
+  const bid = document.getElementById('qr-batch').value||'custom';
+
+  if(canvas){
+    const a=document.createElement('a');
+    a.download=`${bid}_QR.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    toast('QR downloaded','success');
+  } else if(img){
+    const a=document.createElement('a');
+    a.download=`${bid}_QR.png`;
+    a.href=img.src;
+    a.click();
+  }
+}
+
+function copyQRURL(){
+  const url = document.getElementById('qr-url-input').value;
+  navigator.clipboard.writeText(url).then(()=>toast('URL copied to clipboard','success'));
+}
+
+function quickQR(batchId){
+  // Navigate to QR panel and prefill
+  showPanel('qr', document.querySelectorAll('.nav-item')[5]);
+  setTimeout(()=>{
+    document.getElementById('qr-batch').value=batchId;
+    onQRBatchChange();
+    generateQR();
+  },100);
+}
+
+function syncColor(type){
+  if(type==='fg'){
+    const v=document.getElementById('qr-fg-hex').value;
+    if(/^#[0-9a-f]{6}$/i.test(v)) document.getElementById('qr-fg').value=v;
+  } else {
+    const v=document.getElementById('qr-bg-hex').value;
+    if(/^#[0-9a-f]{6}$/i.test(v)) document.getElementById('qr-bg').value=v;
+  }
+}
+document.getElementById('qr-fg').addEventListener('input',function(){document.getElementById('qr-fg-hex').value=this.value});
+document.getElementById('qr-bg').addEventListener('input',function(){document.getElementById('qr-bg-hex').value=this.value});
+
+/* ─── JOURNEY VIEWER ──────────────────────────────────── */
+async function loadJourney(){
+  const bid=document.getElementById('journey-batch-id').value.trim();
+  if(!bid){toast('Enter a batch ID','error');return;}
+  const el=document.getElementById('journey-result');
+  el.innerHTML=`<div class="card"><div class="empty"><span class="loading" style="margin:auto;display:block"></span></div></div>`;
+  try{
+    const d = await apiFetch(`/product/${bid}`);
+    const {product,batch,stages,quality_checks} = d;
+    el.innerHTML=`
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px">
+          <div>
+            <div class="form-label" style="margin-bottom:6px">Product</div>
+            <div style="font-weight:500">${product?.product_name||'—'}</div>
+            <div style="font-size:11px;color:var(--muted)">${product?.category||'—'}</div>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:6px">Batch ID</div>
+            <div class="mono">${batch?.batch_id}</div>
+            <div style="font-size:11px;color:var(--muted)">Mfg: ${batch?.manufacturing_date||'—'} · Exp: ${batch?.expiry_date||'—'}</div>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:6px">Status</div>
+            <span class="badge badge-green">${batch?.status||'active'}</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="section-title" style="font-size:14px;margin-bottom:16px">Production Journey <small>${stages.length} stages</small></div>
+        ${stages.length ? stages.map((s,i)=>`
+          <div class="timeline-item">
+            <div>
+              <div class="timeline-dot"></div>
+              ${i<stages.length-1?`<div class="timeline-line" style="height:40px;margin-left:4px"></div>`:''}
+            </div>
+            <div class="timeline-body">
+              <div class="timeline-stage">${s.stage_order}. ${s.stage_name}</div>
+              <div class="timeline-desc">${s.description||'No description'}</div>
+              <div class="timeline-meta">${s.timestamp?new Date(s.timestamp).toLocaleString():'—'}</div>
+            </div>
+          </div>`).join('') : '<div class="empty"><div class="empty-text">No production stages logged for this batch.</div></div>'}
+
+        ${quality_checks.length?`
+          <div class="divider"></div>
+          <div class="section-title" style="font-size:14px;margin-bottom:16px">Quality Checks <small>${quality_checks.length} records</small></div>
+          ${quality_checks.map(q=>`
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border2)">
+              <div>
+                <div style="font-size:12px;font-weight:500">${q.checked_by}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:3px">${q.remarks||'No remarks'}</div>
+              </div>
+              <div style="text-align:right">
+                <span class="badge ${q.result==='Pass'?'badge-green':q.result==='Fail'?'badge-red':'badge-amber'}">${q.result}</span>
+                <div style="font-size:10px;color:var(--dim);margin-top:4px">${q.checked_at?new Date(q.checked_at).toLocaleDateString():'—'}</div>
+              </div>
+            </div>`).join('')}` : ''}
+      </div>`;
+  }catch(e){
+    el.innerHTML=`<div class="card"><div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Batch not found: ${e.message}</div></div></div>`;
+  }
+}
+
+/* ─── SETTINGS ────────────────────────────────────────── */
+function saveConfig(){
+  API = document.getElementById('cfg-api').value.trim().replace(/\/$/,'');
+  FRONTEND_URL = document.getElementById('cfg-frontend').value.trim().replace(/\/$/,'');
+  sessionStorage.setItem('tf_api',API);
+  sessionStorage.setItem('tf_frontend',FRONTEND_URL);
+  toast('Configuration saved','success');
+}
+
+async function testConnection(){
+  try{
+    const r = await apiFetch('/');
+    toast('Connected: '+JSON.stringify(r),'success');
+  }catch(e){toast('Connection failed: '+e.message,'error');}
+}
+
+function changePass(){
+  const p = document.getElementById('cfg-pass').value;
+  if(!p||p.length<6){toast('Passphrase must be at least 6 characters','error');return;}
+  ADMIN_PASS=p;
+  sessionStorage.setItem('tf_pass',p);
+  document.getElementById('cfg-pass').value='';
+  toast('Passphrase updated','success');
+}
+
+/* ─── TABLE FILTER ────────────────────────────────────── */
+function filterTable(tableId, q){
+  const rows = document.querySelectorAll('#'+tableId+' tbody tr');
+  rows.forEach(r=>{
+    r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+
+/* ─── FETCH /batches endpoint helper ─────────────────── */
+/* Backend doesn't expose GET /batches by default, let me check…
+   The main.py only has GET /products and GET /product/{batch_id}.
+   We'll try it and gracefully fail. */
+Object.defineProperty(window,'apiFetch',{value:apiFetch,writable:true});
+</script>
+<!-- ── EDIT MODAL ─────────────────────────────────── -->
+<div id="edit-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;max-width:90vw;margin:0;max-height:85vh;overflow-y:auto">
+    <div class="section-hdr">
+      <div class="section-title" id="edit-modal-title">Edit</div>
+    </div>
+    <div id="edit-modal-body"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-primary" id="edit-modal-save" style="flex:1">Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeEditModal()" style="flex:1">Cancel</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustFlow Product Journey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --black:#0A0806;
+      --surface:#18160F;
+      --surface2:#211E15;
+      --gold:#C9A84C;
+      --gold2:#E2C06A;
+      --border:rgba(201,168,76,0.25);
+      --text:#F5F0E8;
+      --muted:#A99F8D;
+      --dim:#5F5748;
+      --green:#4CAF88;
+      --red:#C94C4C;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      background:
+        radial-gradient(circle at top left,rgba(201,168,76,0.08),transparent 30%),
+        radial-gradient(circle at 80% 20%,rgba(201,168,76,0.05),transparent 35%),
+        var(--black);
+      color:var(--text);
+      font-family:'Jost',sans-serif;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.35;
+      z-index:1000;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    }
+    nav{
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      z-index:100;
+      height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 56px;
+      border-bottom:1px solid var(--border);
+      background:rgba(10,8,6,.88);
+      backdrop-filter:blur(18px);
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      font-family:'Playfair Display',serif;
+      color:var(--gold2);
+      font-size:22px;
+      letter-spacing:5px;
+      text-transform:uppercase;
+      font-weight:700;
+    }
+    .logo::before{content:"";width:34px;height:1px;background:var(--gold)}
+    .nav-links{display:flex;gap:22px}
+    .nav-links button{
+      background:none;
+      border:none;
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      cursor:pointer;
+      padding:8px 6px;
+      border-bottom:1px solid transparent;
+    }
+    .nav-links button:hover,.nav-links button.active{
+      color:var(--gold2);
+      border-bottom-color:var(--gold);
+    }
+    .verified-mini{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--green);
+      font-size:11px;
+      letter-spacing:1.8px;
+      text-transform:uppercase;
+    }
+    .pulse{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--green);
+      box-shadow:0 0 0 rgba(76,175,136,.7);
+      animation:pulse 1.8s infinite;
+    }
+    @keyframes pulse{
+      0%{box-shadow:0 0 0 0 rgba(76,175,136,.45)}
+      70%{box-shadow:0 0 0 10px rgba(76,175,136,0)}
+      100%{box-shadow:0 0 0 0 rgba(76,175,136,0)}
+    }
+    main{padding-top:72px}
+    .hero{
+      min-height:92vh;
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:54px;
+      align-items:center;
+      max-width:1240px;
+      margin:0 auto;
+      padding:72px 56px 56px;
+    }
+    .eyebrow{
+      display:flex;
+      align-items:center;
+      gap:13px;
+      color:var(--gold);
+      font-size:10px;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      margin-bottom:25px;
+    }
+    .eyebrow::before{content:"";width:44px;height:1px;background:var(--gold)}
+    h1{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(54px,7vw,92px);
+      line-height:.98;
+      font-weight:400;
+      margin-bottom:22px;
+    }
+    h1 em{
+      display:block;
+      font-style:italic;
+      color:var(--gold2);
+    }
+    .subtitle{
+      max-width:520px;
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.75;
+      margin-bottom:34px;
+    }
+    .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+    .btn{
+      border:1px solid var(--border);
+      padding:13px 22px;
+      background:transparent;
+      color:var(--gold2);
+      font-size:11px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .btn.primary{
+      background:linear-gradient(135deg,#98752B,var(--gold2));
+      color:var(--black);
+      border:none;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      max-width:650px;
+    }
+    .stat{
+      border:1px solid rgba(201,168,76,.16);
+      background:rgba(24,22,15,.75);
+      padding:18px;
+      min-height:92px;
+    }
+    .stat-value{
+      font-family:'Playfair Display',serif;
+      color:var(--gold2);
+      font-size:30px;
+      line-height:1;
+      margin-bottom:9px;
+    }
+    .stat-label{
+      color:var(--dim);
+      font-size:10px;
+      letter-spacing:1.8px;
+      text-transform:uppercase;
+    }
+    .product-card{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,rgba(32,29,20,.85),rgba(12,10,7,.9));
+      padding:28px;
+      border-radius:6px;
+      position:relative;
+      overflow:hidden;
+    }
+    .product-card::before{
+      content:"";
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:1px;
+      background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    }
+    .product-visual{
+      height:330px;
+      border:1px solid rgba(201,168,76,.12);
+      background:
+        radial-gradient(circle at center,rgba(201,168,76,.18),transparent 35%),
+        radial-gradient(circle at bottom,rgba(76,175,136,.09),transparent 45%),
+        #111009;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:20px;
+      border-radius:4px;
+      overflow:hidden;
+    }
+    .product-visual img,.product-visual video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:.9;
+    }
+    .bottle{
+      width:122px;
+      height:238px;
+      border-radius:20px 20px 26px 26px;
+      border:1px solid var(--gold);
+      background:linear-gradient(90deg,#111,#2b2514,#111);
+      position:relative;
+      box-shadow:0 0 55px rgba(201,168,76,.1);
+    }
+    .bottle::before{
+      content:"";
+      position:absolute;
+      top:-45px;
+      left:36px;
+      width:50px;
+      height:54px;
+      border-radius:10px 10px 4px 4px;
+      background:linear-gradient(135deg,#98752B,var(--gold2));
+    }
+    .bottle::after{
+      content:"TrustFlow";
+      position:absolute;
+      bottom:50px;
+      left:22px;
+      right:22px;
+      border-top:1px solid rgba(201,168,76,.55);
+      border-bottom:1px solid rgba(201,168,76,.55);
+      padding:18px 0;
+      text-align:center;
+      color:var(--gold2);
+      font-size:11px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+    }
+    .card-row{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      color:var(--muted);
+      font-size:13px;
+      margin-top:10px;
+      line-height:1.6;
+    }
+    section{
+      max-width:1240px;
+      margin:0 auto;
+      padding:80px 56px;
+    }
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      gap:20px;
+      margin-bottom:38px;
+    }
+    .section-kicker{
+      color:var(--gold);
+      letter-spacing:3px;
+      text-transform:uppercase;
+      font-size:10px;
+      margin-bottom:12px;
+    }
+    h2{
+      font-family:'Playfair Display',serif;
+      font-size:42px;
+      font-weight:400;
+    }
+    .muted{color:var(--muted);line-height:1.7;font-size:14px}
+    .journey-layout{
+      display:grid;
+      grid-template-columns:1fr 350px;
+      gap:40px;
+      align-items:start;
+    }
+    .timeline{display:flex;flex-direction:column}
+    .step{
+      display:grid;
+      grid-template-columns:54px 1fr;
+      gap:16px;
+      position:relative;
+    }
+    .step:not(:last-child)::before{
+      content:"";
+      position:absolute;
+      left:26px;
+      top:46px;
+      bottom:0;
+      width:1px;
+      background:var(--border);
+    }
+    .node{
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#806326,var(--gold));
+      color:var(--black);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      z-index:1;
+    }
+    .step-card{
+      border:1px solid rgba(201,168,76,.15);
+      background:rgba(24,22,15,.82);
+      padding:20px;
+      margin-bottom:20px;
+      border-radius:5px;
+    }
+    .step-top{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      align-items:start;
+      margin-bottom:12px;
+    }
+    .step-title{
+      font-size:18px;
+      color:var(--text);
+      font-weight:500;
+    }
+    .step-time{
+      color:var(--dim);
+      font-size:12px;
+      margin-top:4px;
+    }
+    .chip{
+      color:var(--green);
+      border:1px solid rgba(76,175,136,.35);
+      padding:5px 10px;
+      font-size:10px;
+      letter-spacing:1.4px;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .media-box{
+      margin-top:16px;
+      border:1px solid rgba(201,168,76,.16);
+      border-radius:4px;
+      min-height:160px;
+      background:#0d0b07;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      color:var(--dim);
+      font-size:12px;
+      letter-spacing:1.5px;
+      text-transform:uppercase;
+    }
+    .media-box img,.media-box video{
+      width:100%;
+      max-height:320px;
+      object-fit:cover;
+      display:block;
+    }
+    .summary-panel{
+      position:sticky;
+      top:94px;
+      border:1px solid var(--border);
+      background:rgba(24,22,15,.85);
+      border-radius:6px;
+      overflow:hidden;
+    }
+    .summary-panel .top{
+      padding:24px;
+      border-bottom:1px solid rgba(201,168,76,.12);
+    }
+    .summary-panel h3{
+      font-family:'Playfair Display',serif;
+      font-size:25px;
+      font-weight:400;
+      margin-bottom:8px;
+    }
+    .qc-card{
+      display:grid;
+      gap:10px;
+      padding:20px 24px;
+    }
+    .qc-line{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .qc-line strong{color:var(--gold2);font-weight:500}
+    .ingredients-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+    .ingredient{
+      border:1px solid rgba(201,168,76,.14);
+      background:rgba(24,22,15,.75);
+      padding:22px;
+      border-radius:5px;
+      min-height:180px;
+    }
+    .origin{
+      color:var(--gold);
+      font-size:10px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      margin-bottom:12px;
+    }
+    .ingredient h3{
+      font-family:'Playfair Display',serif;
+      font-weight:400;
+      font-size:23px;
+      margin-bottom:10px;
+    }
+    .cert{
+      margin-top:14px;
+      color:var(--green);
+      font-size:11px;
+      letter-spacing:1.4px;
+      text-transform:uppercase;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .cert::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+    .verify-card{
+      border:1px solid var(--border);
+      background:
+        radial-gradient(circle at 20% 50%,rgba(201,168,76,.08),transparent 30%),
+        rgba(24,22,15,.78);
+      padding:36px;
+      border-radius:6px;
+      display:grid;
+      grid-template-columns:1fr 330px;
+      gap:32px;
+      align-items:center;
+    }
+    .verify-list{
+      display:grid;
+      gap:14px;
+      margin-top:22px;
+    }
+    .verify-item{
+      border:1px solid rgba(201,168,76,.13);
+      padding:14px 16px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+    }
+    .verify-item span:last-child{color:var(--green)}
+
+    .report-action{
+      margin-top:28px;
+      display:flex;
+      justify-content:flex-start;
+      align-items:center;
+    }
+    .btn-gold{
+      background:linear-gradient(135deg,#98752B,var(--gold2));
+      color:var(--black);
+      border:1px solid rgba(201,168,76,.35);
+      padding:14px 24px;
+      font-size:11px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      cursor:pointer;
+      font-weight:700;
+      border-radius:2px;
+      box-shadow:0 8px 24px rgba(201,168,76,.08);
+    }
+    .btn-gold:hover{
+      transform:translateY(-2px);
+      opacity:.92;
+    }
+    .supplier-box{
+      margin-top:16px;
+      padding:14px;
+      border:1px solid rgba(76,175,136,.25);
+      background:rgba(76,175,136,.06);
+      color:var(--muted);
+      line-height:1.7;
+      font-size:13px;
+    }
+    .supplier-box h4{
+      color:var(--gold2);
+      font-size:13px;
+      margin-bottom:8px;
+      letter-spacing:1.2px;
+      text-transform:uppercase;
+    }
+    .customer-note{
+      border:1px solid rgba(76,175,136,.3);
+      background:rgba(76,175,136,.06);
+      padding:22px;
+      color:var(--muted);
+      line-height:1.7;
+    }
+    footer{
+      border-top:1px solid var(--border);
+      padding:28px 56px;
+      max-width:1240px;
+      margin:0 auto;
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      color:var(--dim);
+      font-size:12px;
+    }
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      z-index:2000;
+      align-items:center;
+      justify-content:center;
+      background:rgba(0,0,0,.76);
+      padding:20px;
+    }
+    .modal.open{display:flex}
+    .modal-box{
+      max-width:520px;
+      width:100%;
+      background:var(--surface);
+      border:1px solid var(--border);
+      padding:28px;
+      border-radius:6px;
+    }
+    .modal-box h3{
+      font-family:'Playfair Display',serif;
+      font-size:28px;
+      font-weight:400;
+      color:var(--gold2);
+      margin-bottom:16px;
+    }
+    .modal-content{
+      color:var(--muted);
+      line-height:1.9;
+      margin-bottom:20px;
+    }
+    @media(max-width:950px){
+      nav{padding:0 22px}
+      .verified-mini{display:none}
+      .hero,.journey-layout,.verify-card{grid-template-columns:1fr}
+      .hero{padding:54px 24px 40px}
+      section{padding:58px 24px}
+      .hero-grid,.ingredients-grid{grid-template-columns:1fr}
+      footer{padding:24px;flex-direction:column}
+      .product-visual{height:260px}
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">TrustFlow</div>
+    <div class="nav-links">
+      <button class="active" onclick="scrollToSection('journey', this)">Journey</button>
+      <button onclick="scrollToSection('ingredients', this)">Ingredients</button>
+      <button onclick="scrollToSection('verify', this)">Verify</button>
+    </div>
+    <div class="verified-mini"><span class="pulse"></span> Verified Batch</div>
+  </nav>
+
+  <main>
+    <section class="hero" id="top">
+      <div>
+        <div class="eyebrow" id="batch-label">Loading batch</div>
+        <h1 id="product-title">Loading <em>Product</em></h1>
+        <p class="subtitle" id="product-description">Fetching product journey from TrustFlow backend...</p>
+        <div class="hero-actions">
+          <button class="btn primary" onclick="scrollToSection('journey')">View Journey</button>
+          <button class="btn" onclick="openQualityModal()">Quality Check</button>
+        </div>
+        <div class="hero-grid">
+          <div class="stat">
+            <div class="stat-value" id="trust-score">--</div>
+            <div class="stat-label">Trust Score</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stage-count">--</div>
+            <div class="stat-label">Verified Stages</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="qc-status">--</div>
+            <div class="stat-label">QC Status</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-visual" id="hero-media">
+          <div class="bottle"></div>
+        </div>
+        <div class="card-row">
+          <div>
+            <strong style="color:var(--gold2)">Manufactured</strong><br>
+            <span id="mfg-date">--</span>
+          </div>
+          <div>
+            <strong style="color:var(--gold2)">Expires</strong><br>
+            <span id="exp-date">--</span>
+          </div>
+          <div>
+            <strong style="color:var(--gold2)">Batch</strong><br>
+            <span id="batch-id-side">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="journey">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Production Journey</div>
+          <h2>How this product was prepared</h2>
+        </div>
+        <p class="muted">Each step is linked with batch-level data, timestamps, quality checks, and uploaded production media.</p>
+      </div>
+
+      <div class="journey-layout">
+        <div class="timeline" id="timeline"></div>
+
+        <aside class="summary-panel">
+          <div class="top">
+            <div class="section-kicker">Batch Passport</div>
+            <h3 id="passport-product">Loading Product</h3>
+            <p class="muted" id="passport-batch">Batch --</p>
+          </div>
+          <div class="qc-card">
+            <div class="qc-line"><span>Manufacturing Date</span><strong id="passport-mfg">--</strong></div>
+            <div class="qc-line"><span>Expiry Date</span><strong id="passport-exp">--</strong></div>
+            <div class="qc-line"><span>Quality Result</span><strong id="passport-qc">--</strong></div>
+            <div class="qc-line"><span>Traceability</span><strong>100%</strong></div>
+            <button class="btn primary" onclick="openQualityModal()">View Quality Details</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="ingredients">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Product Inputs</div>
+          <h2>Ingredients / Materials Used</h2>
+        </div>
+        <p class="muted">These ingredients and supplier details are fetched dynamically from the backend.</p>
+      </div>
+      <div class="ingredients-grid" id="ingredients-grid"></div>
+    </section>
+
+    <section id="verify">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Verification Result</div>
+          <h2>Why the customer can trust this batch</h2>
+        </div>
+      </div>
+
+      <div class="verify-card">
+        <div>
+          <p class="muted" id="verify-summary">
+            Loading verification data...
+          </p>
+          <div class="verify-list">
+            <div class="verify-item"><span>Batch Data Available</span><span id="verify-batch">Checking...</span></div>
+            <div class="verify-item"><span>Production Stages Logged</span><span id="verify-stages">Checking...</span></div>
+            <div class="verify-item"><span>Media Evidence Uploaded</span><span id="verify-media">Checking...</span></div>
+            <div class="verify-item"><span>Quality Check</span><span id="verify-qc">Checking...</span></div>
+          </div>
+
+          <div class="report-action">
+            <button onclick="downloadReport()" class="btn-gold">
+              Download Verification Report
+            </button>
+          </div>
+        </div>
+
+        <div class="customer-note">
+          <strong style="color:var(--gold2)">Customer View</strong><br><br>
+          Verified Products give you confidence in the quality and authenticity of what you consume. 
+          This TrustFlow page provides transparent information about the production journey, quality checks, and batch details to help you make informed choices. 
+          Look for the verified badge when purchasing to ensure you're getting a product that has met standards at every step of its journey.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div style="font-family:'Playfair Display',serif;color:var(--gold);letter-spacing:3px;text-transform:uppercase">TrustFlow</div>
+    <div id="footer-text">ZIIS-TrustFlow Platform</div>
+    <div>Capture · Store · Verify · Display · Trust</div>
+  </footer>
+
+  <div class="modal" id="quality-modal">
+    <div class="modal-box">
+      <h3>Quality Check Details</h3>
+      <div class="modal-content" id="quality-modal-content">Loading...</div>
+      <button class="btn primary" onclick="closeQualityModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = "https://trustflow-ziis.onrender.com";
+    let currentQualityChecks = [];
+
+    const extraDetails = {
+      BATCH101: {
+        ingredients: [
+          {
+            origin: "Verified Farm Source",
+            name: "Fresh Fruits",
+            desc: "Raw fruits sourced from verified suppliers and cleaned before processing.",
+            cert: "Source Verified"
+          },
+          {
+            origin: "Processing Unit",
+            name: "Filtered Juice Base",
+            desc: "Fruits are processed and filtered under hygienic production conditions.",
+            cert: "Process Verified"
+          },
+          {
+            origin: "Water Quality Unit",
+            name: "Purified Water",
+            desc: "Purified water is used to maintain safety, consistency, and hygiene.",
+            cert: "Quality Checked"
+          },
+          {
+            origin: "Packaging Unit",
+            name: "Sterilized Bottles",
+            desc: "Bottles are sterilized before filling to ensure consumer safety.",
+            cert: "Packaging Verified"
+          },
+          {
+            origin: "Quality Control Lab",
+            name: "Batch Testing",
+            desc: "The batch is checked for sealing, hygiene, packaging, and overall product quality.",
+            cert: "QC Passed"
+          },
+          {
+            origin: "Dispatch Section",
+            name: "Final Labelled Product",
+            desc: "The finished product is sealed, labelled with batch details, and prepared for dispatch.",
+            cert: "Ready for Dispatch"
+          }
+        ]
+      }
+    };
+
+    function getBatchIdFromUrl(){
+      const params = new URLSearchParams(window.location.search);
+      return params.get("batch") || "BATCH101";
+    }
+
+    function formatDate(value){
+      if(!value) return "--";
+      const d = new Date(value);
+      if(isNaN(d)) return value;
+      return d.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+    }
+
+    function scrollToSection(id, clickedButton){
+      const section = document.getElementById(id);
+      if(section) section.scrollIntoView({ behavior:"smooth", block:"start" });
+      if(clickedButton){
+        document.querySelectorAll(".nav-links button").forEach(btn => btn.classList.remove("active"));
+        clickedButton.classList.add("active");
+      }
+    }
+
+    function calculateTrustScore(stages, qcs){
+      let score = 55;
+      score += Math.min(stages.length * 8, 32);
+      if(qcs.length && String(qcs[0].result).toLowerCase() === "passed") score += 13;
+      return Math.min(score, 100);
+    }
+
+    function mediaHTML(stage){
+      if(stage.video_url){
+        return `<video controls><source src="${stage.video_url}">Video not supported</video>`;
+      }
+      if(stage.image_url){
+        return `<img src="${stage.image_url}" alt="${stage.stage_name}">`;
+      }
+      return `<span>No media uploaded yet</span>`;
+    }
+
+    function updateHeroMedia(stages){
+      const holder = document.getElementById("hero-media");
+      holder.innerHTML = `
+      <div style="
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      ">
+
+      <h1 style="
+      color:#C9A84C;
+      font-size:48px;
+      letter-spacing:4px;
+      ">
+      TRUSTFLOW
+      </h1>
+
+      <p style="
+      color:#999;
+      margin-top:15px;
+      ">
+      Live production media will appear here
+      </p>
+
+      </div>
+      `;
+    }
+
+    function renderTimeline(stages){
+      const timeline = document.getElementById("timeline");
+      timeline.innerHTML = "";
+
+      if(!stages.length){
+        timeline.innerHTML = `<div class="step-card"><div class="step-title">No production stages found</div><p class="muted">Add stages from the backend API first.</p></div>`;
+        return;
+      }
+
+      stages.forEach((stage, index) => {
+        timeline.innerHTML += `
+          <div class="step">
+            <div class="node">${index + 1}</div>
+            <div class="step-card">
+              <div class="step-top">
+                <div>
+                  <div class="step-title">${stage.stage_name}</div>
+                  <div class="step-time">${formatDate(stage.timestamp)} · Stage ${stage.stage_order || index + 1}</div>
+                </div>
+                <div class="chip">Verified</div>
+              </div>
+              <p class="muted">${stage.description || "No description available."}</p>
+              <div class="media-box">${mediaHTML(stage)}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function openQualityModal(){
+      const modal = document.getElementById("quality-modal");
+      const content = document.getElementById("quality-modal-content");
+
+      if(!currentQualityChecks.length){
+        content.innerHTML = "No quality check details are available yet.";
+      }else{
+        const qc = currentQualityChecks[0];
+        content.innerHTML = `
+          <p><strong>Checked By:</strong> ${qc.checked_by || "--"}</p>
+          <p><strong>Result:</strong> ${qc.result || "--"}</p>
+          <p><strong>Remarks:</strong> ${qc.remarks || "--"}</p>
+          <p><strong>Checked At:</strong> ${formatDate(qc.checked_at)}</p>
+        `;
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeQualityModal(){
+      document.getElementById("quality-modal").classList.remove("open");
+    }
+    
+    function renderIngredients(ingredients) {
+      const grid = document.getElementById("ingredients-grid");
+
+      if (!grid) return;
+
+      grid.innerHTML = "";
+
+      if (!ingredients.length) {
+        grid.innerHTML = `
+          <div class="ingredient">
+            <h3>No ingredients added</h3>
+            <p>Ingredients will appear here once added.</p>
+          </div>
+        `;
+        return;
+      }
+
+      ingredients.forEach(item => {
+        const supplier = item.supplier;
+
+        grid.innerHTML += `
+          <div class="ingredient">
+            <div class="origin">✦ ${item.source || "Source not available"}</div>
+
+            <h3>${item.ingredient_name}</h3>
+
+            <p>${item.description || "No description available."}</p>
+
+            <p><strong>Quantity:</strong> ${item.quantity || "Not specified"}</p>
+
+            <div class="cert">${item.certification || "Certification pending"}</div>
+
+            ${
+              supplier
+                ? `
+                  <div class="supplier-box">
+                    <h4>Supplier Information</h4>
+                    <p><strong>Name:</strong> ${supplier.supplier_name}</p>
+                    <p><strong>Location:</strong> ${supplier.location || "Not available"}</p>
+                    <p><strong>Certification:</strong> ${supplier.certification || "Not available"}</p>
+                  </div>
+                `
+                : `
+                  <div class="supplier-box">
+                    <p>Supplier not linked yet.</p>
+                  </div>
+                `
+            }
+          </div>
+        `;
+      });
+    }
+
+
+    function downloadReport() {
+      const batchId = getBatchIdFromUrl();
+      window.open(`${API_BASE_URL}/report/${batchId}`, "_blank");
+    }
+
+
+    async function loadProduct(){
+      const batchId = getBatchIdFromUrl();
+
+      try{
+        const res = await fetch(`${API_BASE_URL}/product/${batchId}`);
+        if(!res.ok) throw new Error("Batch not found");
+
+        const data = await res.json();
+        const product = data.product || {};
+        const batch = data.batch || {};
+        const stages = data.stages || [];
+        const qcs = data.quality_checks || [];
+        currentQualityChecks = qcs;
+
+        const trustScore = calculateTrustScore(stages, qcs);
+        const qcResult = qcs[0]?.result || "Pending";
+        const mediaCount = stages.filter(s => s.video_url || s.image_url).length;
+
+        document.getElementById("batch-label").textContent = `Batch ${batch.batch_id} · Verified`;
+        document.getElementById("product-title").innerHTML = `${product.product_name || "Product"} <em>${product.category || "Verified"}</em>`;
+        document.getElementById("product-description").textContent = product.description || "This page shows the complete journey of this product batch.";
+        document.getElementById("trust-score").textContent = trustScore;
+        document.getElementById("stage-count").textContent = stages.length;
+        document.getElementById("qc-status").textContent = qcResult;
+
+        document.getElementById("mfg-date").textContent = formatDate(batch.manufacturing_date);
+        document.getElementById("exp-date").textContent = formatDate(batch.expiry_date);
+        document.getElementById("batch-id-side").textContent = batch.batch_id || "--";
+
+        document.getElementById("passport-product").textContent = product.product_name || "Product";
+        document.getElementById("passport-batch").textContent = `Batch ${batch.batch_id}`;
+        document.getElementById("passport-mfg").textContent = formatDate(batch.manufacturing_date);
+        document.getElementById("passport-exp").textContent = formatDate(batch.expiry_date);
+        document.getElementById("passport-qc").textContent = qcResult;
+
+        document.getElementById("verify-summary").textContent =
+          `This TrustFlow page confirms that batch ${batch.batch_id} of ${product.product_name} has recorded production stages, batch metadata, and quality verification information available for customers.`;
+
+        document.getElementById("verify-batch").textContent = batch.batch_id ? "Available" : "Missing";
+        document.getElementById("verify-stages").textContent = stages.length ? `${stages.length} stages` : "Missing";
+        document.getElementById("verify-media").textContent = mediaCount ? `${mediaCount} media file(s)` : "Pending";
+        document.getElementById("verify-qc").textContent = qcResult;
+
+        document.getElementById("footer-text").textContent = `Batch ${batch.batch_id} · ${product.product_name} · ZIIS-TrustFlow Platform`;
+
+        renderTimeline(stages);
+        renderIngredients(data.ingredients || []);
+        updateHeroMedia(stages);
+
+        console.log("TrustFlow page loaded:", data);
+
+      }catch(err){
+        console.error(err);
+        document.getElementById("batch-label").textContent = "Batch not found";
+        document.getElementById("product-title").innerHTML = `Product <em>Not Found</em>`;
+        document.getElementById("product-description").textContent =
+          "Please check if backend is running and the batch ID exists.";
+      }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>
