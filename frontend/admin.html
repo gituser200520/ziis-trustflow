@@ -752,7 +752,7 @@ textarea.form-control{resize:vertical;min-height:90px}
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">API Base URL</label>
             <div class="api-input-row">
-              <input class="api-input" id="cfg-api" value="http://localhost:8000" placeholder="https://your-backend.azurewebsites.net"/>
+              <input class="api-input" id="cfg-api" value="https://ziis-trustflow-backend.onrender.com" placeholder="https://your-backend.azurewebsites.net"/>
               <button class="btn btn-primary" onclick="saveConfig()">Save</button>
               <button class="btn btn-ghost" onclick="testConnection()">Test</button>
             </div>
@@ -804,7 +804,7 @@ textarea.form-control{resize:vertical;min-height:90px}
 
 <script>
 /* ─── CONFIG ──────────────────────────────────────────── */
-let API = sessionStorage.getItem('tf_api') || 'http://localhost:8000';
+let API = sessionStorage.getItem('tf_api') || 'https://ziis-trustflow-backend.onrender.com';
 let FRONTEND_URL = sessionStorage.getItem('tf_frontend') || 'http://localhost:5173';
 let ADMIN_PASS = sessionStorage.getItem('tf_pass') || 'admin123';
 
