@@ -103,7 +103,7 @@ def create_batch(batch: BatchCreate, db: Session = Depends(get_db)):
     if existing_batch:
         raise HTTPException(status_code=400, detail="Batch already exists")
 
-    qr_url = f"{FRONTEND_BASE_URL}/product/{batch.batch_id}"
+    qr_url = f"{FRONTEND_BASE_URL}/index.html?batch={batch.batch_id}"
 
     new_batch = Batch(
         batch_id=batch.batch_id,
