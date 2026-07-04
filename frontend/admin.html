@@ -760,7 +760,7 @@ textarea.form-control{resize:vertical;min-height:90px}
           </div>
           <div class="form-group" style="margin-bottom:16px">
             <label class="form-label">Frontend Base URL (for QR links)</label>
-            <input class="form-control mono" id="cfg-frontend" value="http://localhost:5173" placeholder="https://trustflow-ziis.netlify.app"/>
+            <input class="form-control mono" id="cfg-frontend" value="https://ziis-trustflow.onrender.com" placeholder="https://trustflow-ziis.netlify.app"/>
             <p style="font-size:11px;color:var(--dim);margin-top:8px;letter-spacing:.5px">Used to build the QR scan URL for each batch.</p>
           </div>
           <div class="form-group">
@@ -805,7 +805,7 @@ textarea.form-control{resize:vertical;min-height:90px}
 <script>
 /* ─── CONFIG ──────────────────────────────────────────── */
 let API = sessionStorage.getItem('tf_api') || 'https://ziis-trustflow-backend.onrender.com';
-let FRONTEND_URL = sessionStorage.getItem('tf_frontend') || 'http://localhost:5173';
+let FRONTEND_URL = sessionStorage.getItem('tf_frontend') || 'https://ziis-trustflow.onrender.com';
 let ADMIN_PASS = sessionStorage.getItem('tf_pass') || 'admin123';
 
 const ADMIN_USER = 'admin';
@@ -1270,7 +1270,7 @@ async function addQC(){
 function onQRBatchChange(){
   const bid = document.getElementById('qr-batch').value;
   if(bid){
-    const url = `${FRONTEND_URL}/product/${bid}`;
+    const url = `${FRONTEND_URL}/index.html?batch=${bid}`;
     document.getElementById('qr-url-input').value = url;
   }
 }
